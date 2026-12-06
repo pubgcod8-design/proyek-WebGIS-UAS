@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Input data lokasi</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+  body{margin:0;font-family:system-ui,sans-serif}
+  #map{height:50vh}
+  .box{padding:14px;max-width:520px;margin:auto}
+  input,textarea,button{width:100%;padding:10px;margin:5px 0;box-sizing:border-box;font:inherit}
+  button{background:#1f6feb;color:#fff;border:0;border-radius:6px;cursor:pointer}
+  #pesan{font-size:14px;min-height:18px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="guard.js"></script>
+</head>
+<body>
+<div id="map"></div>
+<div class="box">
+  <h3>Input data lokasi</h3>
+  <p>Klik peta untuk memilih titik.</p>
+  <form id="f">
+    <input id="nama" placeholder="Nama lokasi" required>
+    <textarea id="ket" placeholder="Keterangan"></textarea>
+    <input id="lat" placeholder="Latitude" readonly>
+    <input id="lng" placeholder="Longitude" readonly>
+    <button>Simpan data</button>
+  </form>
+  <div id="pesan"></div>
+  <a href="index.html">Kembali ke peta</a>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const map = L.map('map').setView([-2.5, 118], 5);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+  let pin = null;
+
+  map.on('click', e => {
+    $('lat').value = e.latlng.lat.toFixed(6);
+    $('lng').value = e.latlng.lng.toFixed(6);
+    if (pin) map.removeLayer(pin);
+    pin = L.marker(e.latlng).addTo(map);
+  });
+
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const lat = parseFloat($('lat').value), lng = parseFloat($('lng').value);
+    if (isNaN(lat) || isNaN(lng)) { $('pesan').textContent = 'Klik peta dulu untuk memilih titik.'; return; }
+    const { error } = await db.from('lokasi').insert({
+      nama: $('nama').value.trim(), keterangan: $('ket').value.trim(), lat, lng
+    });
+    if (error) { $('pesan').textContent = 'Gagal menyimpan: ' + error.message; return; }
+    $('pesan').textContent = 'Data tersimpan.';
+    e.target.reset();
+  });
+</script>
+</body>
+</html>

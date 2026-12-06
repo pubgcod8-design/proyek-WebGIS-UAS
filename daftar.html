@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<title>Daftar | WebGIS Papua Selatan</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="tema.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<script src="latar.js"></script>
+<main class="kartu">
+<svg class="motif" aria-hidden="true"><defs><pattern id="asmat" width="24" height="16" patternUnits="userSpaceOnUse"><rect width="24" height="16" fill="#1a1512"/><path d="M0 16L12 2L24 16Z" fill="#a8482a"/><path d="M6 16L12 8L18 16Z" fill="#f2ead7"/></pattern></defs><rect width="100%" height="16" fill="url(#asmat)"/></svg>
+<div class="isi">
+  <h1>Buat akun baru</h1>
+  <p class="sub">Daftar untuk mengakses WebGIS Papua Selatan.</p>
+  <form id="f">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <label for="pw">Password (minimal 6 karakter)</label>
+    <input id="pw" type="password" autocomplete="new-password" minlength="6" required>
+    <label for="pw2">Ulangi password</label>
+    <input id="pw2" type="password" autocomplete="new-password" minlength="6" required>
+    <button>Daftar</button>
+  </form>
+  <p class="pesan" id="pesan" role="alert"></p>
+  <p class="alt">Sudah punya akun? <a href="login.html">Masuk</a></p>
+</div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('pw').value !== $('pw2').value) { $('pesan').textContent = 'Password tidak sama.'; return; }
+    const { data, error } = await db.auth.signUp({ email: $('email').value, password: $('pw').value });
+    if (error) { $('pesan').textContent = 'Gagal daftar: ' + error.message; return; }
+    if (data.session) location.replace('index.html');
+    else $('pesan').textContent = 'Pendaftaran berhasil. Cek email untuk konfirmasi, lalu masuk.';
+  });
+</script>
+</body>
+</html>
