@@ -61,7 +61,11 @@ Data diolah untuk keperluan tugas perkuliahan. Seluruh hak atas data asli tetap 
 
 Untuk mencoba tanpa mendaftar, gunakan akun berikut:
 
+- Akun Admin
 - **Email:** abcd@gmail.com
+- **Password:** 12345678
+- Akun Member
+- **Email:** efgh@gmail.com
 - **Password:** 12345678
 
 Anda juga bisa membuat akun sendiri lewat halaman **Daftar**.
