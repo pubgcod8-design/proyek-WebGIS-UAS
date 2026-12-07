@@ -38,6 +38,7 @@
   <a href="#" onclick="logout();return false">Logout</a>
 </header>
 <main>
+  <p class="unduh"><button type="button" id="csv" style="background:#2e7d32">Unduh CSV</button> <button type="button" id="gj" style="background:#6a1b9a">Unduh GeoJSON</button></p>
   <p id="peran" style="font-weight:600;color:#a8482a"></p>
   <p id="info"></p>
   <p id="pesan" role="status"></p>
@@ -135,6 +136,41 @@
     $('dlg').close();
     $('pesan').textContent = 'Perubahan disimpan.';
     muat();
+  });
+  // ---- Unduh data (semua data yang sedang dimuat) ----
+  function simpanFile(isi, nama, tipe) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([isi], { type: tipe }));
+    a.download = nama;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const tgl = () => new Date().toISOString().slice(0, 10);
+  $('csv').addEventListener('click', () => {
+    if (!data.length) { $('pesan').textContent = 'Belum ada data untuk diunduh.'; return; }
+    // awalan ' mencegah rumus Excel (=, +, -, @) berjalan dari isi sel
+    const sel = (v, teks) => {
+      let t = String(v == null ? '' : v);
+      if (teks && /^[=+\-@\t\r]/.test(t)) t = "'" + t;   // hanya kolom teks; angka (lat negatif) tetap
+      return '"' + t.replace(/"/g, '""') + '"';
+    };
+    const kolom = ['id', 'nama', 'keterangan', 'lat', 'lng', 'created_at'];
+    const baris = [kolom.join(',')].concat(data.map(d => kolom.map(k => sel(d[k], k === 'nama' || k === 'keterangan')).join(',')));
+    simpanFile('\uFEFF' + baris.join('\r\n'), 'data-lokasi-' + tgl() + '.csv', 'text/csv;charset=utf-8');
+    $('pesan').textContent = data.length + ' data diunduh (CSV).';
+  });
+  $('gj').addEventListener('click', () => {
+    if (!data.length) { $('pesan').textContent = 'Belum ada data untuk diunduh.'; return; }
+    const gj = {
+      type: 'FeatureCollection',
+      features: data.map(d => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [Number(d.lng), Number(d.lat)] },
+        properties: { id: d.id, nama: d.nama, keterangan: d.keterangan, created_at: d.created_at }
+      }))
+    };
+    simpanFile(JSON.stringify(gj, null, 2), 'data-lokasi-' + tgl() + '.geojson', 'application/geo+json');
+    $('pesan').textContent = data.length + ' data diunduh (GeoJSON).';
   });
   $('batal').addEventListener('click', () => $('dlg').close());
 
