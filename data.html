@@ -18,6 +18,8 @@
   button{font:inherit;padding:6px 10px;border:0;border-radius:4px;cursor:pointer;color:#fff}
   .ubah{background:#1f6feb}.hapus{background:#b3261e}
   .aksi{display:flex;gap:6px}
+  tbody tr.klik{cursor:pointer}
+  tbody tr.klik:hover td{background:#f6efd9}
   p{margin:8px 0;font-size:14px;min-height:18px}
   dialog{border:0;border-radius:8px;padding:20px;width:min(420px,92vw)}
   dialog::backdrop{background:#0008}
@@ -44,7 +46,7 @@
       <tbody id="isi"></tbody>
     </table>
   </div>
-  <p>Tombol Ubah dan Hapus hanya muncul pada data yang Anda input sendiri.</p>
+  <p>Klik baris untuk melihat lokasinya di peta. Tombol Ubah dan Hapus hanya muncul pada data yang Anda input sendiri.</p>
 </main>
 
 <dialog id="dlg">
@@ -86,7 +88,7 @@
         ? '<div class="aksi"><button class="ubah" data-id="' + d.id + '">Ubah</button>' +
           '<button class="hapus" data-id="' + d.id + '">Hapus</button></div>'
         : '-';
-      return '<tr><td>' + (i + 1) + '</td><td>' + esc(d.nama) + '</td><td>' + esc(d.keterangan) +
+      return '<tr class="klik" data-id="' + d.id + '" title="Klik untuk melihat di peta"><td>' + (i + 1) + '</td><td>' + esc(d.nama) + '</td><td>' + esc(d.keterangan) +
         '</td><td>' + Number(d.lat).toFixed(5) + ', ' + Number(d.lng).toFixed(5) +
         '</td><td>' + new Date(d.created_at).toLocaleDateString('id-ID') + '</td><td>' + aksi + '</td></tr>';
     }).join('') || '<tr><td colspan="6">Belum ada data.</td></tr>';
@@ -94,7 +96,12 @@
 
   $('isi').addEventListener('click', async e => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b) {
+      const tr = e.target.closest('tr.klik');
+      const row = tr && data.find(x => String(x.id) === tr.dataset.id);
+      if (row) location.href = 'index.html?lat=' + row.lat + '&lng=' + row.lng + '&id=' + encodeURIComponent(row.id);
+      return;
+    }
     const d = data.find(x => String(x.id) === b.dataset.id);
     if (!d) return;
     if (b.classList.contains('ubah')) {

@@ -12,7 +12,18 @@ function esc(s) {
 
   const { data, error } = await db.from('lokasi').select('*');
   if (error) { console.error(error); return; }
-  data.forEach(d =>
-    L.marker([d.lat, d.lng]).addTo(map)
-      .bindPopup('<b>' + esc(d.nama) + '</b><br>' + esc(d.keterangan)));
+  const marker = {};
+  data.forEach(d => {
+    marker[d.id] = L.marker([d.lat, d.lng]).addTo(map)
+      .bindPopup('<b>' + esc(d.nama) + '</b><br>' + esc(d.keterangan));
+  });
+
+  // Dari tabel data: ?lat=..&lng=..&id=.. -> zoom ke titik dan buka pop-up
+  const q = new URLSearchParams(location.search);
+  const lat = parseFloat(q.get('lat')), lng = parseFloat(q.get('lng'));
+  if (!isNaN(lat) && !isNaN(lng)) {
+    map.setView([lat, lng], 17);
+    const m = marker[q.get('id')];
+    if (m) m.openPopup();
+  }
 })();
