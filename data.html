@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data lokasi</title>
+<style>
+  :root{--arang:#1a1512;--kapur:#f2ead7;--tanah:#a8482a}
+  body{margin:0;font-family:system-ui,sans-serif;background:var(--kapur);color:var(--arang)}
+  header{background:var(--arang);color:var(--kapur);padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:1.1rem;margin:0;flex:1}
+  header a{color:var(--kapur)}
+  main{padding:16px;max-width:1000px;margin:auto}
+  .tabel{overflow-x:auto;background:#fff;border-radius:6px;box-shadow:0 1px 6px #0002}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e6dfcc;vertical-align:top}
+  th{background:#ece3cc}
+  button{font:inherit;padding:6px 10px;border:0;border-radius:4px;cursor:pointer;color:#fff}
+  .ubah{background:#1f6feb}.hapus{background:#b3261e}
+  .aksi{display:flex;gap:6px}
+  p{margin:8px 0;font-size:14px;min-height:18px}
+  dialog{border:0;border-radius:8px;padding:20px;width:min(420px,92vw)}
+  dialog::backdrop{background:#0008}
+  dialog label{display:block;font-size:13px;font-weight:600}
+  dialog input,dialog textarea{width:100%;padding:9px;margin:4px 0 10px;box-sizing:border-box;font:inherit}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="guard.js"></script>
+</head>
+<body>
+<header>
+  <h1>Data lokasi</h1>
+  <a href="index.html">Peta</a>
+  <a href="input.html">Input data</a>
+  <a href="#" onclick="logout();return false">Logout</a>
+</header>
+<main>
+  <p id="info"></p>
+  <p id="pesan" role="status"></p>
+  <div class="tabel">
+    <table>
+      <thead><tr><th>No</th><th>Nama</th><th>Keterangan</th><th>Koordinat</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+      <tbody id="isi"></tbody>
+    </table>
+  </div>
+  <p>Tombol Ubah dan Hapus hanya muncul pada data yang Anda input sendiri.</p>
+</main>
+
+<dialog id="dlg">
+  <form id="fe">
+    <h3 style="margin-top:0">Ubah data lokasi</h3>
+    <input type="hidden" id="eid">
+    <label for="enama">Nama</label><input id="enama" required>
+    <label for="eket">Keterangan</label><textarea id="eket"></textarea>
+    <label for="elat">Latitude</label><input id="elat" type="number" step="any" required>
+    <label for="elng">Longitude</label><input id="elng" type="number" step="any" required>
+    <p id="epesan" role="alert"></p>
+    <div class="aksi">
+      <button class="ubah">Simpan</button>
+      <button type="button" id="batal" style="background:#555">Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let uid = null, data = [];
+
+  async function muat() {
+    const { data: s } = await db.auth.getSession();
+    uid = s.session ? s.session.user.id : null;
+    const { data: rows, error } = await db.from('lokasi').select('*').order('created_at', { ascending: false });
+    if (error) { $('info').textContent = 'Gagal memuat data: ' + error.message; return; }
+    data = rows;
+    gambar();
+  }
+
+  function gambar() {
+    $('info').textContent = data.length + ' data lokasi';
+    $('isi').innerHTML = data.map((d, i) => {
+      const milik = d.created_by === uid;
+      const aksi = milik
+        ? '<div class="aksi"><button class="ubah" data-id="' + d.id + '">Ubah</button>' +
+          '<button class="hapus" data-id="' + d.id + '">Hapus</button></div>'
+        : '-';
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(d.nama) + '</td><td>' + esc(d.keterangan) +
+        '</td><td>' + Number(d.lat).toFixed(5) + ', ' + Number(d.lng).toFixed(5) +
+        '</td><td>' + new Date(d.created_at).toLocaleDateString('id-ID') + '</td><td>' + aksi + '</td></tr>';
+    }).join('') || '<tr><td colspan="6">Belum ada data.</td></tr>';
+  }
+
+  $('isi').addEventListener('click', async e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const d = data.find(x => String(x.id) === b.dataset.id);
+    if (!d) return;
+    if (b.classList.contains('ubah')) {
+      $('eid').value = d.id; $('enama').value = d.nama; $('eket').value = d.keterangan || '';
+      $('elat').value = d.lat; $('elng').value = d.lng; $('epesan').textContent = '';
+      $('dlg').showModal();
+    } else if (confirm('Hapus data "' + d.nama + '"?')) {
+      const { data: r, error } = await db.from('lokasi').delete().eq('id', d.id).select();
+      if (error || !r.length) { $('pesan').textContent = 'Gagal menghapus' + (error ? ': ' + error.message : ' (tidak ada izin).'); return; }
+      $('pesan').textContent = 'Data dihapus.';
+      muat();
+    }
+  });
+
+  $('fe').addEventListener('submit', async e => {
+    e.preventDefault();
+    const lat = parseFloat($('elat').value), lng = parseFloat($('elng').value);
+    if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      $('epesan').textContent = 'Koordinat tidak valid.'; return;
+    }
+    const { data: r, error } = await db.from('lokasi')
+      .update({ nama: $('enama').value.trim(), keterangan: $('eket').value.trim(), lat, lng })
+      .eq('id', $('eid').value).select();
+    if (error || !r.length) { $('epesan').textContent = 'Gagal menyimpan' + (error ? ': ' + error.message : ' (tidak ada izin).'); return; }
+    $('dlg').close();
+    $('pesan').textContent = 'Perubahan disimpan.';
+    muat();
+  });
+  $('batal').addEventListener('click', () => $('dlg').close());
+
+  muat();
+</script>
+</body>
+</html>
