@@ -5,6 +5,7 @@ function esc(s) {
 }
 (async () => {
   const bar = document.createElement('div');
+  bar.className = 'bar-menu';
   bar.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:9999;' +
     'background:#fff;padding:8px 14px;border-radius:6px;box-shadow:0 1px 5px #0004;font:14px sans-serif';
   bar.innerHTML = '<a href="input.html">Input data</a> &nbsp;|&nbsp; <a href="data.html">Data</a> &nbsp;|&nbsp; <a href="#" onclick="logout();return false">Logout</a>';

@@ -38,6 +38,7 @@
   <a href="#" onclick="logout();return false">Logout</a>
 </header>
 <main>
+  <p id="peran" style="font-weight:600;color:#a8482a"></p>
   <p id="info"></p>
   <p id="pesan" role="status"></p>
   <div class="tabel">
@@ -69,11 +70,16 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let uid = null, data = [];
+  let uid = null, admin = false, data = [];
 
   async function muat() {
     const { data: s } = await db.auth.getSession();
     uid = s.session ? s.session.user.id : null;
+    if (uid) {
+      const { data: a } = await db.from('admin_user').select('user_id').eq('user_id', uid);
+      admin = !!(a && a.length);   // jika tabel admin belum dibuat, anggap bukan admin
+      $('peran').textContent = admin ? 'Admin: dapat mengubah dan menghapus semua data.' : '';
+    }
     const { data: rows, error } = await db.from('lokasi').select('*').order('created_at', { ascending: false });
     if (error) { $('info').textContent = 'Gagal memuat data: ' + error.message; return; }
     data = rows;
@@ -83,7 +89,7 @@
   function gambar() {
     $('info').textContent = data.length + ' data lokasi';
     $('isi').innerHTML = data.map((d, i) => {
-      const milik = d.created_by === uid;
+      const milik = admin || d.created_by === uid;
       const aksi = milik
         ? '<div class="aksi"><button class="ubah" data-id="' + d.id + '">Ubah</button>' +
           '<button class="hapus" data-id="' + d.id + '">Hapus</button></div>'

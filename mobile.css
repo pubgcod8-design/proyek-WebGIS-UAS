@@ -1,0 +1,20 @@
+/* Tampilan HP untuk index.html. Pasang di <head>: <link rel="stylesheet" href="mobile.css"> */
+@media (max-width: 600px) {
+  /* menu bawah: rapat dan di paling bawah */
+  .bar-menu { bottom: 8px !important; padding: 6px 10px !important; font-size: 13px !important; white-space: nowrap; }
+  /* tombol melayang (Grafik, Cetak peta): satu baris di atas menu */
+  body > button { bottom: 52px !important; padding: 8px 12px !important; font-size: 13px !important; }
+  body > button.tombol-cetak { left: auto !important; right: 8px !important; }
+  body > button:not(.tombol-cetak) { right: auto !important; left: 8px !important; }
+  /* judul besar bawaan qgis2web menutupi peta di layar kecil */
+  .leaflet-top.leaflet-right .info { display: none; }
+  /* panel grafik muat di layar */
+  body > div[style*="z-index:10000"] { width: 94vw !important; max-width: 94vw !important; max-height: 80vh !important; }
+  /* target sentuh lebih besar */
+  .leaflet-bar a { width: 36px !important; height: 36px !important; line-height: 36px !important; }
+}
+/* halaman Data: tabel bisa digeser ke samping, kolom tidak terlalu sempit */
+@media (max-width: 600px) {
+  main { padding: 10px; }
+  th, td { padding: 8px 8px; font-size: 13px; }
+}
