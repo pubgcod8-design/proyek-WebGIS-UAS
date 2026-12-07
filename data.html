@@ -33,6 +33,7 @@
 <body>
 <header>
   <h1>Data lokasi</h1>
+  <span id="nama-pengguna" style="opacity:.85;overflow:hidden;text-overflow:ellipsis;max-width:60vw"></span>
   <a href="index.html">Peta</a>
   <a href="input.html">Input data</a>
   <a href="#" onclick="logout();return false">Logout</a>
@@ -76,6 +77,7 @@
   async function muat() {
     const { data: s } = await db.auth.getSession();
     uid = s.session ? s.session.user.id : null;
+    if (s.session) $('nama-pengguna').textContent = '\u{1F464} ' + s.session.user.email;
     if (uid) {
       const { data: a } = await db.from('admin_user').select('user_id').eq('user_id', uid);
       admin = !!(a && a.length);   // jika tabel admin belum dibuat, anggap bukan admin

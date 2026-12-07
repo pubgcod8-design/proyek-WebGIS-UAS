@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<title>Lupa password | WebGIS Papua Selatan</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="tema.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<script src="latar.js"></script>
+<main class="kartu">
+<svg class="motif" aria-hidden="true"><defs><pattern id="asmat" width="24" height="16" patternUnits="userSpaceOnUse"><rect width="24" height="16" fill="#1a1512"/><path d="M0 16L12 2L24 16Z" fill="#a8482a"/><path d="M6 16L12 8L18 16Z" fill="#f2ead7"/></pattern></defs><rect width="100%" height="16" fill="url(#asmat)"/></svg>
+<div class="isi">
+  <h1>Lupa password</h1>
+  <p class="sub">Masukkan email akunmu. Kami kirim tautan untuk membuat password baru.</p>
+  <form id="f">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <button>Kirim tautan reset</button>
+  </form>
+  <p class="pesan" id="pesan" role="alert"></p>
+  <p class="alt"><a href="login.html">Kembali ke halaman masuk</a></p>
+</div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const redirectTo = new URL('reset.html', location.href).href;
+    const { error } = await db.auth.resetPasswordForEmail($('email').value.trim(), { redirectTo });
+    if (error) { $('pesan').textContent = 'Gagal mengirim: ' + error.message; return; }
+    // pesan sama baik email terdaftar maupun tidak (tidak membocorkan daftar akun)
+    $('pesan').textContent = 'Jika email terdaftar, tautan reset sudah dikirim. Cek inbox dan folder spam.';
+  });
+</script>
+</body>
+</html>

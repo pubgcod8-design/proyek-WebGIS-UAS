@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<title>Password baru | WebGIS Papua Selatan</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="tema.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<script src="latar.js"></script>
+<main class="kartu">
+<svg class="motif" aria-hidden="true"><defs><pattern id="asmat" width="24" height="16" patternUnits="userSpaceOnUse"><rect width="24" height="16" fill="#1a1512"/><path d="M0 16L12 2L24 16Z" fill="#a8482a"/><path d="M6 16L12 8L18 16Z" fill="#f2ead7"/></pattern></defs><rect width="100%" height="16" fill="url(#asmat)"/></svg>
+<div class="isi">
+  <h1>Buat password baru</h1>
+  <p class="sub">Masukkan password baru untuk akunmu.</p>
+  <form id="f" hidden>
+    <label for="pw">Password baru (minimal 6 karakter)</label>
+    <input id="pw" type="password" autocomplete="new-password" minlength="6" required>
+    <label for="pw2">Ulangi password</label>
+    <input id="pw2" type="password" autocomplete="new-password" minlength="6" required>
+    <button>Simpan password</button>
+  </form>
+  <p class="pesan" id="pesan" role="alert"></p>
+  <p class="alt"><a href="login.html">Kembali ke halaman masuk</a></p>
+</div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  // Tautan dari email membawa token; supabase-js membacanya lalu memicu PASSWORD_RECOVERY
+  $('pesan').textContent = 'Memeriksa tautan...';
+  const tampil = () => { $('f').hidden = false; $('pesan').textContent = ''; };
+  db.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') tampil(); });
+  setTimeout(() => {
+    if ($('f').hidden) $('pesan').textContent = 'Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru lewat "Lupa password".';
+  }, 4000);
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('pw').value !== $('pw2').value) { $('pesan').textContent = 'Password tidak sama.'; return; }
+    const { error } = await db.auth.updateUser({ password: $('pw').value });
+    if (error) { $('pesan').textContent = 'Gagal menyimpan: ' + error.message; return; }
+    $('f').hidden = true;
+    $('pesan').textContent = 'Password berhasil diubah. Mengalihkan ke halaman masuk...';
+    await db.auth.signOut();
+    setTimeout(() => location.replace('login.html'), 1500);
+  });
+</script>
+</body>
+</html>
